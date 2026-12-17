@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rekap kelas — PresensiQR</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/app.css">
+<style>
+.rh{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+.rh .acts{display:flex;flex-wrap:wrap;gap:8px}
+.rh select{width:auto;min-width:150px}
+.leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tw{overflow:auto;max-height:70vh}
+table{width:100%;border-collapse:separate;border-spacing:0}
+th,td{padding:10px 8px;text-align:center;border-bottom:1px solid #E7E5EF;white-space:nowrap}
+thead th{position:sticky;top:0;background:var(--p-lav);z-index:2;font-size:12px}
+.nm{position:sticky;left:0;background:var(--surface);text-align:left;z-index:1;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+thead .nm{background:var(--p-lav);z-index:3}
+.nm small{display:block;color:var(--muted);font-size:11px}
+.st{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;font-weight:700;font-size:12px}
+.hadir{background:var(--p-green);color:var(--hadir)}
+.izin,.sakit{background:var(--p-yellow);color:#854D0E}
+.alpa{background:var(--p-red);color:var(--alpa)}
+.low .pc{color:var(--alpa)}
+.pc{font-weight:800}
+</style>
+</head>
+<body>
+<div class="frame wide">
+  <header class="top">
+    <a href="/dashboard.html" class="back top-m"><span class="ms" aria-hidden="true">arrow_back</span>Dashboard</a>
+    <div class="top-d">
+      <a href="/dashboard.html" class="brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+      <nav class="nav" aria-label="Navigasi dosen">
+        <a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+        <a href="/dashboard.html#sesi-berjalan"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+        <a href="/rekap.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+        <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+      </nav>
+      <div class="who"><span id="nama" style="font-weight:600;font-size:12px"></span>
+        <button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
+    </div>
+  </header>
+  <main class="main">
+    <section class="rh">
+      <div><h1>Rekap kelas</h1><p class="mut" id="sub">Memuat…</p></div>
+      <div class="acts">
+        <select id="kelas" class="inp" aria-label="Pilih kelas" hidden></select>
+        <a class="btn dark" id="xlsx" hidden><span class="ms" aria-hidden="true">download</span>Unduh Excel</a>
+      </div>
+    </section>
+    <div class="leg" id="leg" hidden>
+      <span class="st hadir">H</span>Hadir <span class="st izin">I</span>Izin <span class="st sakit">S</span>Sakit <span class="st alpa">A</span>Alpa
+      <span class="mut" id="batas"></span>
+    </div>
+    <p class="card" id="kosong" style="padding:20px" role="status" hidden></p>
+    <div class="card tw" id="tw" tabindex="0" role="region" aria-label="Matriks kehadiran" hidden><table id="tb"></table></div>
+    <section class="card" id="riwayat" style="padding:16px" hidden><h2>Riwayat sesi</h2><p class="mut">Buka sesi untuk mengubah status atau mengunduh CSV.</p><div id="sesiList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"></div></section>
+  </main>
+</div>
+<script src="/common.js"></script>
+<script>
+let permintaan = 0;
+function kosong(t) { $('kosong').textContent = t; $('kosong').hidden = false; $('tw').hidden = $('leg').hidden = true; }
+async function riwayat(k) {
+  $('riwayat').hidden = true;
+  const l = (await api('/api/sesi')).filter(s => s.kelas === k);
+  if (k !== $('kelas').value) return;
+  $('sesiList').innerHTML = l.map(s => '<a class="btn" href="/sesi.html?id=' + s.id + '">P' + s.pertemuan + ', ' +
+    new Date(s.created_at * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }) + (s.aktif ? ' (aktif)' : '') + '</a>').join('');
+  $('riwayat').hidden = !l.length;
+}
+async function muat() {
+  const k = $('kelas').value, no = ++permintaan, url = '/api/kelas/' + encodeURIComponent(k);
+  riwayat(k).catch(() => {});
+  try {
+    const d = await api(url + '/rekap');
+    if (no !== permintaan) return;
+    history.replaceState(null, '', '?kelas=' + encodeURIComponent(k));
+    $('xlsx').href = url + '/export.xlsx';
+    $('xlsx').hidden = false;
+    $('sub').textContent = d.rows.length + ' mahasiswa, ' + d.pertemuan.length + ' pertemuan';
+    $('batas').textContent = 'Persen merah: kehadiran di bawah ' + d.min + '%';
+    if (!d.rows.length) return kosong('Belum ada mahasiswa di kelas ini. Impor daftar peserta atau mulai sesi presensi.');
+    $('tb').innerHTML = '<thead><tr><th class="nm" scope="col">Mahasiswa</th>' +
+      d.pertemuan.map(p => '<th scope="col">P' + p + '</th>').join('') +
+      '<th scope="col" title="Hadir">H</th><th scope="col" title="Izin dan sakit">I/S</th><th scope="col" title="Alpa">A</th><th scope="col">%</th></tr></thead><tbody>' +
+      d.rows.map(r => '<tr' + (d.pertemuan.length && r.persen < d.min ? ' class="low"' : '') + '><th class="nm" scope="row">' + esc(r.nama || '—') +
+        '<small class="mono">' + esc(r.nim) + '</small></th>' +
+        r.status.map(s => '<td><span class="st ' + s + '" title="' + s + '">' + s[0].toUpperCase() + '</span></td>').join('') +
+        '<td>' + r.hadir + '</td><td>' + (r.izin + r.sakit) + '</td><td>' + r.alpa + '</td><td class="pc">' +
+        (d.pertemuan.length ? r.persen + '%' : '—') + '</td></tr>').join('') + '</tbody>';
+    $('kosong').hidden = true; $('tw').hidden = $('leg').hidden = false;
+  } catch (e) { if (no === permintaan) { $('xlsx').hidden = true; kosong('Rekap gagal dimuat: ' + e.message); } }
+}
+(async () => {
+  try {
+    const me = await api('/api/me');
+    if (me.role !== 'dosen') return location.replace('/');
+    $('nama').textContent = me.nama;
+  } catch (e) { return location.replace('/'); }
+  try {
+    const daftar = await api('/api/kelas');
+    if (!daftar.length) { $('sub').textContent = ''; return kosong('Belum ada kelas. Buat sesi pertama dari Dashboard.'); }
+    $('kelas').innerHTML = daftar.map(k => '<option>' + esc(k) + '</option>').join('');
+    const awal = (new URLSearchParams(location.search).get('kelas') || '').toUpperCase();
+    if (daftar.includes(awal)) $('kelas').value = awal;
+    $('kelas').hidden = false;
+    $('kelas').onchange = muat;
+    muat();
+  } catch (e) { kosong('Daftar kelas gagal dimuat: ' + e.message); }
+})();
+</script>
+</body>
+</html>

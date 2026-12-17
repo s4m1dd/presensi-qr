@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PresensiQR — Presensi Kuliah Tanpa Titip Absen</title>
+<meta name="description" content="QR dinamis yang berganti otomatis, validasi radius ruang kelas, dan rekap kehadiran siap unduh ke Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/landing.css">
+</head>
+<body>
+<div class="frame">
+  <header class="top">
+    <a href="#beranda" class="brand" aria-label="PresensiQR, ke beranda">
+      <i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR
+    </a>
+    <nav class="nav" aria-label="Navigasi utama">
+      <a href="#beranda" class="on"><span class="ms" aria-hidden="true">home</span>Beranda</a>
+      <a href="#cara-kerja"><span class="ms" aria-hidden="true">route</span>Cara kerja</a>
+      <a href="#fitur"><span class="ms" aria-hidden="true">auto_awesome</span>Fitur</a>
+    </nav>
+    <div class="auth">
+      <a href="/masuk.html" class="pill dark">Masuk</a>
+      <a href="/daftar.html" class="pill lime">Daftar</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="beranda" class="card hero">
+      <div class="copy">
+        <span class="tag"><span class="ms" aria-hidden="true">verified_user</span><span>Sistem Presensi Kampus</span></span>
+        <h1>Presensi kuliah, tanpa titip absen.</h1>
+        <p class="lead">QR dinamis yang berganti otomatis setiap beberapa detik, validasi radius ruang kelas, serta rekap kehadiran langsung siap unduh ke Excel.</p>
+        <div class="cta">
+          <a href="/masuk.html" class="btn solid">Masuk</a>
+          <a href="/daftar.html" class="btn ghost">Daftar</a>
+        </div>
+      </div>
+      <div class="art"><div class="tile"><img src="/img/ilustrasi-qr.png" width="640" height="640" alt="Ilustrasi 3D pemindaian kode QR presensi"></div></div>
+    </section>
+
+    <section id="cara-kerja" class="sec">
+      <h2>Cara kerja</h2>
+      <div class="grid three">
+        <article class="card step">
+          <div class="top-row"><span class="num c-lime">1</span><span class="ms ico" aria-hidden="true">add_circle</span></div>
+          <div class="tx"><h3>Dosen membuat sesi</h3>
+            <p>Tampilkan QR dinamis di kelas, lengkap dengan batas lokasi.</p></div>
+        </article>
+        <article class="card step">
+          <div class="top-row"><span class="num c-lav">2</span><span class="ms ico" aria-hidden="true">qr_code_scanner</span></div>
+          <div class="tx"><h3>Mahasiswa scan QR</h3>
+            <p>Pindai sebelum token berganti.</p></div>
+        </article>
+        <article class="card step">
+          <div class="top-row"><span class="num c-green">3</span><span class="ms ico ok" aria-hidden="true">fact_check</span></div>
+          <div class="tx"><h3>Rekap otomatis</h3>
+            <p>Data langsung masuk tabel P1–P14, dengan peringatan di bawah 75%.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="fitur" class="sec">
+      <h2>Fitur<span class="d-only"> utama</span></h2>
+      <div class="grid three">
+        <article class="card feat"><span class="ib c-lav"><span class="ms" aria-hidden="true">autorenew</span></span>
+          <div class="tx"><h3>QR berganti otomatis</h3><p>Kode QR diperbarui berkala agar foto QR tidak bisa dipakai ulang.</p></div></article>
+        <article class="card feat"><span class="ib c-yellow"><span class="ms" aria-hidden="true">location_on</span></span>
+          <div class="tx"><h3>Batas lokasi kelas</h3><p>Validasi radius GPS membatasi jarak mahasiswa dari titik kelas, dengan toleransi akurasi perangkat.</p></div></article>
+        <article class="card feat"><span class="ib c-green"><span class="ms" aria-hidden="true">download</span></span>
+          <div class="tx"><h3>Rekap &amp; Excel</h3><p>Ekspor laporan pertemuan P1–P14 ke format Excel atau CSV dalam satu klik.</p></div></article>
+        <article class="card feat"><span class="ib c-sub"><span class="ms" aria-hidden="true">edit_note</span></span>
+          <div class="tx"><h3>Presensi manual</h3><p>Dosen dapat menandai Hadir, Izin, Sakit, atau Alpa langsung saat ponsel bermasalah.</p></div></article>
+        <article class="card feat wide"><span class="ib c-red"><span class="ms" aria-hidden="true">shield</span></span>
+          <div class="tx"><h3>Log aktivitas</h3><p>Setiap percobaan presensi ditolak, perubahan status, dan ekspor data tercatat dan tidak dapat diubah.</p></div></article>
+      </div>
+    </section>
+
+    <footer>
+      <span class="l"><span class="ms" aria-hidden="true">privacy_tip</span><span>Sistem mencatat IP, perangkat, dan lokasi saat presensi.</span></span>
+      <span class="copy-r">© 2026 PresensiQR</span>
+    </footer>
+  </main>
+</div>
+<script src="/common.js"></script>
+<script>
+// Pengguna yang sudah login langsung diarahkan ke halamannya.
+api('/api/me').then(u => { location.replace(u.role === 'dosen' ? '/dashboard.html' : '/mahasiswa.html'); }).catch(() => {});
+</script>
+</body>
+</html>

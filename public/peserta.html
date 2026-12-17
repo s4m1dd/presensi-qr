@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar peserta — PresensiQR</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/app.css">
+<style>
+.fl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kotak{padding:16px;display:flex;flex-direction:column;gap:12px}
+#drop{border:2px dashed var(--primary);border-radius:var(--r-md);padding:16px;text-align:center;background:var(--p-lav);cursor:pointer}
+#drop:focus-within{outline:3px solid var(--primary)}
+textarea{width:100%;min-height:96px;border-radius:var(--r-md)!important}
+.tw{overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E7E5EF}
+td small{display:block;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="frame wide">
+  <header class="top">
+    <a href="/dashboard.html" class="back top-m"><span class="ms" aria-hidden="true">arrow_back</span>Dashboard</a>
+    <div class="top-d">
+      <a href="/dashboard.html" class="brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+      <nav class="nav" aria-label="Navigasi dosen">
+        <a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+        <a href="/dashboard.html#sesi-berjalan"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+        <a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+        <a href="/peserta.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+      </nav>
+      <div class="who"><span id="nama" style="font-weight:600;font-size:12px"></span>
+        <button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
+    </div>
+  </header>
+  <main class="main">
+    <p class="card" style="padding:16px"><button type="button" class="btn dark" id="bk">Tampilkan kode aktivasi</button> <button type="button" class="btn" id="gk">Ganti kode</button> <b id="kk" role="status"></b></p>
+    <section>
+      <h1>Daftar peserta</h1>
+      <p class="mut">Hanya mahasiswa di daftar ini yang bisa presensi lewat QR di kelas tersebut.</p>
+    </section>
+    <div class="fl">
+      <label for="kelas">Kode kelas</label>
+      <input id="kelas" class="inp mono" list="opsi" maxlength="20" placeholder="TIF3A" style="width:170px">
+      <datalist id="opsi"></datalist>
+    </div>
+    <section class="card kotak">
+      <h2>Impor peserta dari CSV</h2>
+      <label id="drop">Seret berkas CSV ke sini, atau klik untuk memilih
+        <input type="file" id="file" accept=".csv,.txt" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+      <textarea id="teks" class="inp mono" aria-label="Isi CSV" placeholder="Satu baris per mahasiswa: NIM,Nama"></textarea>
+      <div class="fl">
+        <select id="mode" class="inp" aria-label="Mode impor" style="width:auto">
+          <option value="tambah">Tambah / perbarui</option><option value="ganti">Ganti seluruh daftar</option>
+        </select>
+        <button type="button" class="btn dark" id="impor">Impor peserta</button>
+      </div>
+      <p id="hasil" role="status"></p>
+    </section>
+    <p class="mut" id="jumlah" role="status"></p>
+    <div class="card tw" id="tw" hidden><table><thead><tr><th>Mahasiswa</th><th>Akun</th><th>Aksi</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </main>
+</div>
+<script src="/common.js"></script>
+<script>
+let permintaan = 0, jumlah = 0;
+const kelas = () => $('kelas').value.trim().toUpperCase();
+const url = k => '/api/kelas/' + encodeURIComponent(k) + '/peserta';
+async function muat() {
+  const k = kelas(), no = ++permintaan;
+  $('tw').hidden = true; jumlah = 0;
+  if (!k) { $('jumlah').textContent = 'Isi kode kelas untuk melihat daftarnya.'; return; }
+  try {
+    const d = await api(url(k));
+    if (no !== permintaan) return;
+    history.replaceState(null, '', '?kelas=' + encodeURIComponent(k));
+    jumlah = d.length;
+    $('jumlah').textContent = d.length ? d.length + ' peserta di kelas ' + k : 'Kelas ' + k + ' belum punya peserta. Impor daftarnya di atas.';
+    $('tb').innerHTML = d.map(p => {
+      const st = !p.akun ? 'b-yellow">Belum daftar' : p.aktif ? 'b-hadir">Aktif' : 'b-alpa">Nonaktif', n = esc(p.nim);
+      return '<tr><td>' + esc(p.nama) + '<small class="mono">' + n + '</small></td><td><span class="b ' + st + '</span></td><td class="fl">' +
+        (p.akun ? '<button type="button" class="btn" data-aksi="reset" data-nim="' + n + '">Reset password</button>' +
+          '<button type="button" class="btn" data-aksi="' + (p.aktif ? 'off' : 'on') + '" data-nim="' + n + '">' + (p.aktif ? 'Nonaktifkan' : 'Aktifkan') + '</button>' : '') +
+        '<button type="button" class="btn" data-aksi="hapus" data-nim="' + n + '">Hapus</button></td></tr>';
+    }).join('');
+    $('tw').hidden = !d.length;
+  } catch (e) { if (no === permintaan) $('jumlah').textContent = e.message; }
+}
+async function daftarKelas() {
+  const l = await api('/api/kelas');
+  $('opsi').innerHTML = l.map(k => '<option value="' + esc(k) + '">').join('');
+  return l;
+}
+function baca(f) {
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { $('teks').value = String(r.result); $('hasil').textContent = f.name + ' dimuat. Periksa isinya, lalu klik Impor peserta.'; };
+  r.readAsText(f);
+}
+$('file').onchange = e => { baca(e.target.files[0]); e.target.value = ''; };
+$('drop').ondragover = e => e.preventDefault();
+$('drop').ondrop = e => { e.preventDefault(); baca(e.dataTransfer.files[0]); };
+$('kelas').onchange = muat;
+$('impor').onclick = async () => {
+  const k = kelas(), mode = $('mode').value;
+  if (!k) { $('hasil').textContent = 'Isi kode kelas dulu.'; return $('kelas').focus(); }
+  await muat();
+  if (mode === 'ganti' && jumlah && !confirm('Ganti seluruh daftar ' + k + '? ' + jumlah + ' peserta lama akan dihapus dari daftar.')) return;
+  $('impor').disabled = true;
+  try {
+    const r = await api(url(k), { csv: $('teks').value, mode });
+    msg($('hasil'), true, r.diimpor + ' peserta diimpor.' + (r.dilewati.length ? ' ' + r.dilewati.length + ' baris dilewati: ' + r.dilewati.slice(0, 3).join(' | ') : ''));
+    $('teks').value = '';
+    await daftarKelas(); await muat();
+  } catch (e) { msg($('hasil'), false, e.message); }
+  $('impor').disabled = false;
+};
+$('tb').onclick = async e => {
+  const { nim, aksi } = e.target.dataset;
+  if (!nim) return;
+  const u = url(kelas()) + '/' + encodeURIComponent(nim);
+  try {
+    if (aksi === 'hapus') {
+      if (!confirm('Hapus ' + nim + ' dari daftar peserta ' + kelas() + '?')) return;
+      await api(u, undefined, 'DELETE');
+    } else if (aksi === 'reset') {
+      if (!confirm('Reset password ' + nim + '? Password lamanya langsung tidak berlaku.')) return;
+      const r = await api(u + '/reset', {});
+      msg($('hasil'), true, 'Password sementara ' + nim + ': ' + r.sandi + '. Berikan ke mahasiswa; catat sekarang, tidak akan ditampilkan lagi.');
+    } else {
+      const aktif = aksi === 'on';
+      if (!aktif && !confirm('Nonaktifkan akun ' + nim + '? Ia tidak bisa masuk sampai diaktifkan lagi, di semua kelas.')) return;
+      await api(u + '/aktif', { aktif });
+    }
+    await muat();
+  } catch (err) { msg($('hasil'), false, err.message); }
+};
+(async () => {
+  try {
+    const me = await api('/api/me');
+    if (me.role !== 'dosen') return location.replace('/');
+    $('nama').textContent = me.nama;
+  } catch (e) { return location.replace('/'); }
+  try {
+    const l = await daftarKelas();
+    $('kelas').value = (new URLSearchParams(location.search).get('kelas') || l[0] || '').toUpperCase();
+  } catch (e) { msg($('hasil'), false, e.message); }
+  muat();
+})();
+</script>
+<script>
+const kode = async ganti => {
+  const k = String(kelas()).trim().toUpperCase();
+  if (!k) return $('kk').textContent = 'Pilih atau isi kelas dulu.';
+  if (ganti && !confirm('Ganti kode kelas ' + k + '? Kode lama tidak bisa dipakai lagi.')) return;
+  try { $('kk').textContent = k + ': ' + (await api('/api/kelas/' + encodeURIComponent(k) + '/kode', undefined, ganti ? 'POST' : 'GET')).kode; }
+  catch (e) { $('kk').textContent = e.message; }
+};
+$('bk').onclick = () => kode(false);
+$('gk').onclick = () => kode(true);
+</script>
+</body>
+</html>

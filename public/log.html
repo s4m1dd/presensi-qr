@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log aktivitas — PresensiQR</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/app.css">
+<style>.tw{overflow:auto}table{width:100%;border-collapse:collapse}th,td{padding:10px;text-align:left;border-bottom:1px solid #E7E5EF;vertical-align:top}.f{display:flex;gap:8px;flex-wrap:wrap}.f select{width:auto}</style>
+</head>
+<body>
+<div class="frame wide">
+<header class="top">
+<a href="/dashboard.html" class="back top-m"><span class="ms" aria-hidden="true">arrow_back</span>Dashboard</a>
+<div class="top-d"><a href="/dashboard.html" class="brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+<nav class="nav" aria-label="Navigasi dosen"><a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a><a href="/dashboard.html#sesi-berjalan"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a><a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a><a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a></nav>
+<div class="who"><span id="who" style="font-weight:600;font-size:12px"></span><button type="button" class="btn" onclick="logout()">Keluar</button></div></div>
+</header>
+<main class="main"><div><h1>Log aktivitas</h1><p class="mut">Log hanya bisa ditambah, tidak bisa diubah. Menampilkan 200 kejadian terbaru.</p></div>
+<p class="card" id="ringkas" style="padding:16px" role="status">Memuat…</p>
+<div class="f"><select id="kls" class="inp" aria-label="Kelas"><option value="">Semua kelas</option></select><select id="aksi" class="inp" aria-label="Jenis kejadian"><option value="">Semua kejadian</option></select></div>
+<div class="card tw"><table><thead><tr><th>Waktu (WIB)</th><th>Pelaku</th><th>Aksi</th><th>Detail</th><th>IP</th></tr></thead><tbody id="tb"></tbody></table></div></main>
+</div>
+<script src="/common.js"></script>
+<script>let D=[];
+const wib=t=>new Date(t*1000).toLocaleString('id-ID',{timeZone:'Asia/Jakarta'});
+const hari=t=>new Date(t*1000).toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});
+function tampil(){const f=$('aksi').value,k=$('kls').value;$('tb').innerHTML=D.filter(x=>(!f||x.aksi===f)&&(!k||x.kelas===k)).map(x=>`<tr><td>${wib(x.waktu)}</td><td>${esc(x.nama?x.nama+' ('+x.username+')':x.username||'-')}</td><td><b>${esc(x.aksi)}</b></td><td>${esc(x.detail||'')}</td><td>${esc(x.ip||'')}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada kejadian.</td></tr>'}
+(async()=>{if(!await guard('dosen'))return;try{D=await api('/api/log');
+$('aksi').innerHTML+=[...new Set(D.map(x=>x.aksi))].map(a=>`<option>${esc(a)}</option>`).join('');
+$('kls').innerHTML+=[...new Set(D.map(x=>x.kelas).filter(Boolean))].sort().map(a=>`<option>${esc(a)}</option>`).join('');
+const h=hari(Date.now()/1000);$('ringkas').textContent=D.filter(x=>x.aksi==='Presensi ditolak'&&hari(x.waktu)===h).length+' percobaan presensi ditolak hari ini';
+$('aksi').onchange=$('kls').onchange=tampil;tampil()}catch(e){$('ringkas').textContent=e.message}})();</script>
+</body>
+</html>

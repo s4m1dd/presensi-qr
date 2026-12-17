@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Presensi — PresensiQR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/app.css">
+<script src="/vendor/html5-qrcode.min.js"></script>
+</head>
+<body>
+<div class="frame">
+  <header class="top">
+    <span class="brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</span>
+    <div class="who"><span class="id mono tnum" id="nim"></span><span class="ava" id="ava" aria-hidden="true"></span></div>
+  </header>
+
+  <main class="main">
+    <section class="greet">
+      <h1 id="hal">Halo!</h1>
+      <p>Siap mencatat kehadiran kuliah hari ini?</p>
+    </section>
+
+    <button type="button" class="scan" id="scan" aria-expanded="false" aria-controls="panel">
+      <span class="ms" aria-hidden="true">photo_camera</span><span id="scanTx">Scan QR</span>
+    </button>
+
+    <section class="card panel" id="panel" hidden>
+      <div id="reader"></div>
+      <p class="mut" id="camInfo">Arahkan kamera ke QR di layar dosen.</p>
+      <details>
+        <summary>Kamera tidak bisa dipakai? Tempel isi QR</summary>
+        <form class="manual" id="manualF">
+          <input class="inp" id="manual" placeholder="Ciphertext dari QR" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Ciphertext dari QR">
+          <button class="btn dark" type="submit">Kirim</button>
+        </form>
+      </details>
+    </section>
+
+    <section class="note ok" id="ok" role="status" hidden>
+      <span class="ic"><span class="ms" aria-hidden="true">check_circle</span></span>
+      <div><h2 id="okT"></h2><p id="okP"></p></div>
+    </section>
+    <section class="note er" id="er" role="alert" hidden>
+      <span class="ic"><span class="ms" aria-hidden="true">error</span></span>
+      <div><h2 id="erT"></h2><p id="erP"></p></div>
+    </section>
+
+    <section class="stats" aria-label="Ringkasan kehadiran">
+      <div class="stat hadir"><b class="tnum" id="sHadir">–</b><span>Hadir</span></div>
+      <div class="stat izin"><b class="tnum" id="sIzin">–</b><span>Izin</span></div>
+      <div class="stat sakit"><b class="tnum" id="sSakit">–</b><span>Sakit</span></div>
+      <div class="stat alpa"><b class="tnum" id="sAlpa">–</b><span>Alpa</span></div>
+    </section>
+
+    <section class="sec">
+      <h2>Riwayat presensi</h2>
+      <div id="hist" class="sec"></div>
+      <p class="card empty" id="empty" hidden>Belum ada presensi.</p>
+    </section>
+
+    <div class="foot" style="gap:12px"><a class="link" href="/ganti-password.html">Ganti password</a><button type="button" class="link" onclick="logout()">Keluar dari akun</button></div>
+    <section class="card" style="padding:16px;display:grid;gap:8px">
+      <h2>Gabung kelas lain</h2>
+      <input class="inp" id="kg" maxlength="8" autocomplete="off" aria-label="Kode aktivasi kelas" placeholder="Kode aktivasi kelas">
+      <button type="button" class="btn dark" id="bg">Gabung</button>
+      <p id="mg" role="status"></p>
+    </section>
+  </main>
+</div>
+<script src="/common.js"></script>
+<script>
+const TZ = 'Asia/Jakarta';
+const jam = t => new Date(t * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }).replace(/\./g, ':');
+const tgl = t => new Date(t * 1000).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: TZ });
+const LABEL = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa' };
+let cam = null, last = '', busy = false, kameraJalan = false;
+
+function devId() {
+  try {
+    let d = localStorage.getItem('dev');
+    if (!d) { d = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('dev', d); }
+    return d;
+  } catch (e) { return ''; }
+}
+function posisi() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('Browser tidak mendukung lokasi.'));
+    navigator.geolocation.getCurrentPosition(
+      p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
+      () => rej(new Error('Lokasi tidak bisa diambil. Izinkan akses lokasi di browser (butuh HTTPS bila bukan localhost).')),
+      { enableHighAccuracy: true, timeout: 15000 });
+  });
+}
+function show(kind, title, text) {
+  $('ok').hidden = kind !== 'ok'; $('er').hidden = kind !== 'er';
+  if (kind === 'ok') { $('okT').textContent = title; $('okP').textContent = text || ''; }
+  if (kind === 'er') { $('erT').textContent = title; $('erP').textContent = text || ''; $('erP').hidden = !text; }
+}
+async function kirim(c) {
+  const cipher = String(c).trim();
+  if (!cipher || busy) return;
+  busy = true;
+  try {
+    let r;
+    try { r = await api('/api/presensi', { cipher, dev: devId() }); }
+    catch (e) {
+      if (e.data && e.data.needLocation) r = await api('/api/presensi', Object.assign({ cipher, dev: devId() }, await posisi()));
+      else throw e;
+    }
+    show('ok', 'Presensi berhasil', r.kelas + ' • Pertemuan ' + r.pertemuan + ' tercatat pada ' + jam(Date.now() / 1000) + ' WIB.');
+    $('manual').value = '';
+    await tutupKamera(); setPanel(false);
+    muat();
+  } catch (e) {
+    show('er', e.message, /kedaluwarsa/i.test(e.message) ? 'Token QR sudah berganti. Arahkan kamera ke layar dosen kembali.' : '');
+  } finally { busy = false; }
+}
+function setPanel(open) {
+  $('panel').hidden = !open;
+  $('scan').setAttribute('aria-expanded', open);
+  $('scanTx').textContent = open ? 'Tutup kamera' : 'Scan QR';
+}
+function pesanKamera(e) {
+  const n = String((e && (e.name || e.code)) || ''), t = String((e && e.message) || e || '');
+  if (/NotAllowedError|Permission/i.test(n) || /permission|denied|ditolak/i.test(t))
+    return 'Izin kamera ditolak. Buka setelan situs di browser, izinkan kamera untuk halaman ini, lalu klik Scan QR lagi.';
+  if (/NotFoundError|DevicesNotFound|Overconstrained/i.test(n + t))
+    return 'Kamera tidak ditemukan di perangkat ini. Pakai Tempel isi QR di bawah.';
+  if (/NotReadableError|TrackStart|AbortError/i.test(n + t))
+    return 'Kamera sedang dipakai aplikasi lain atau tidak bisa dinyalakan. Tutup aplikasi itu, lalu coba lagi.';
+  if (!window.isSecureContext)
+    return 'Kamera hanya bisa dipakai lewat HTTPS (atau localhost). Alamat yang kamu buka belum aman, jadi tempel isi QR di bawah.';
+  return 'Kamera tidak bisa dibuka. Tempel isi QR di bawah.';
+}
+async function bukaKamera() {
+  const info = $('camInfo'), det = $('panel').querySelector('details');
+  await tutupKamera();
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    info.textContent = 'Kamera hanya bisa dipakai lewat HTTPS (atau localhost). Alamat yang kamu buka belum aman, jadi tempel isi QR di bawah.';
+    det.open = true;
+    return;
+  }
+  if (typeof Html5Qrcode === 'undefined') {
+    info.textContent = 'Pemindai QR gagal dimuat. Muat ulang halaman, atau tempel isi QR di bawah.';
+    det.open = true;
+    return;
+  }
+  info.textContent = 'Menyiapkan kamera…';
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const onScan = t => {
+    if (t === last) return;
+    last = t; setTimeout(() => last = '', 4000);
+    kirim(t);
+  };
+  const opsi = { fps: 10, qrbox: 220 };
+  try {
+    cam = new Html5Qrcode('reader');
+    try {
+      await cam.start({ facingMode: 'environment' }, opsi, onScan);
+    } catch (e) {
+      // Sebagian HP tidak punya kamera belakang / menolak facingMode. Coba kamera lain.
+      const err = e;
+      try { cam.clear(); } catch (_) {}
+      cam = new Html5Qrcode('reader');
+      try { await cam.start({ facingMode: 'user' }, opsi, onScan); }
+      catch (e2) { cam = null; throw err; }
+    }
+    kameraJalan = true;
+    const v = $('reader').querySelector('video');
+    if (v && !v.clientWidth) { v.style.setProperty('width', '100%', 'important'); v.style.setProperty('height', 'auto', 'important'); }
+    info.textContent = 'Arahkan kamera ke QR di layar dosen.';
+  } catch (e) {
+    await tutupKamera();
+    info.textContent = pesanKamera(e);
+    det.open = true;
+  }
+}
+async function tutupKamera() {
+  const c = cam; cam = null; kameraJalan = false;
+  if (!c) return;
+  try { await c.stop(); } catch (e) {}
+  try { c.clear(); } catch (e) {}
+  // Pastikan lampu kamera benar-benar mati walau stop()/clear() gagal.
+  document.querySelectorAll('#reader video').forEach(v => {
+    const s = v.srcObject; if (s && s.getTracks) s.getTracks().forEach(t => t.stop());
+    v.srcObject = null;
+  });
+  const r = $('reader'); if (r) r.innerHTML = '';
+}
+$('scan').onclick = async () => {
+  // Panel tertutup -> buka + nyalakan kamera. Panel terbuka & kamera jalan -> tutup.
+  // Panel terbuka tapi kamera gagal/berhenti -> coba nyalakan lagi.
+  if (!$('panel').hidden && kameraJalan) { await tutupKamera(); setPanel(false); return; }
+  setPanel(true); show('none');
+  await bukaKamera();
+};
+$('manualF').onsubmit = e => { e.preventDefault(); kirim($('manual').value); };
+
+async function muat() {
+  const d = await api('/api/saya');
+  $('nim').textContent = d.username;
+  $('ava').textContent = (d.nama || d.username).trim()[0] || '?';
+  $('hal').textContent = 'Halo, ' + (d.nama || d.username).trim().split(/\s+/)[0] + '!';
+  $('sHadir').textContent = d.stats.hadir; $('sIzin').textContent = d.stats.izin;
+  $('sSakit').textContent = d.stats.sakit; $('sAlpa').textContent = d.stats.alpa;
+  $('hist').innerHTML = d.riwayat.map(r =>
+    '<article class="card hist"><div><div class="tm tnum">' + esc(tgl(r.waktu)) + ' • ' + esc(jam(r.waktu)) + ' WIB</div>' +
+    '<h3>' + esc(r.kelas) + '</h3><div class="sub">Pertemuan ' + r.pertemuan + '</div></div>' +
+    '<span class="b b-' + r.status + '">' + LABEL[r.status] + '</span></article>').join('');
+  $('empty').hidden = d.riwayat.length > 0;
+  const t = d.riwayat.find(r => r.status === 'hadir');
+  if ($('ok').hidden && $('er').hidden && t) show('ok', 'Presensi terakhir', t.kelas + ' • Pertemuan ' + t.pertemuan + ' tercatat pada ' + tgl(t.waktu) + ', ' + jam(t.waktu) + ' WIB.');
+}
+guard_().then(ok => { if (ok) muat().catch(() => {}); });
+async function guard_() {
+  try { const me = await api('/api/me'); if (me.role !== 'mahasiswa') { location.href = '/dashboard.html'; return false; } return true; }
+  catch (e) { location.href = '/masuk.html'; return false; }
+}
+</script>
+<script>
+$('bg').onclick = async () => {
+  try { const r = await api('/api/gabung', { kode: $('kg').value }); $('kg').value = ''; msg($('mg'), true, r.pesan); }
+  catch (e) { msg($('mg'), false, e.message); }
+};
+</script>
+</body>
+</html>

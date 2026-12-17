@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengaturan akun — PresensiQR</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/app.css">
+<style>.g{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g .card{padding:20px;display:grid;gap:10px;align-content:start}</style>
+</head>
+<body>
+<div class="frame wide">
+<header class="top">
+<a href="/dashboard.html" class="back top-m"><span class="ms" aria-hidden="true">arrow_back</span>Dashboard</a>
+<div class="top-d"><a href="/dashboard.html" class="brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+<nav class="nav" aria-label="Navigasi dosen"><a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a><a href="/dashboard.html#sesi-berjalan"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a><a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a><a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a></nav>
+<div class="who"><span id="who" style="font-weight:600;font-size:12px"></span><button type="button" class="btn" onclick="logout()">Keluar</button></div></div>
+</header>
+<main class="main"><div><h1>Pengaturan akun &amp; kelas</h1><p class="mut" id="profil">Memuat…</p></div>
+<div class="g">
+<section class="card"><h2>Ubah password</h2>
+<label>Password saat ini<input class="inp" type="password" id="lama" autocomplete="current-password"></label>
+<label>Password baru (min. 8 karakter)<input class="inp" type="password" id="baru" autocomplete="new-password"></label>
+<label>Konfirmasi password baru<input class="inp" type="password" id="ulang" autocomplete="new-password"></label>
+<button type="button" class="btn dark" id="sp">Simpan password</button><div id="m1" role="status"></div></section>
+<section class="card"><h2>Default sesi</h2>
+<label>Radius lokasi kelas (meter)<input class="inp" type="number" id="radius" min="20" max="1000"></label>
+<label>Masa berlaku QR<select class="inp" id="ttl"><option value="30">30 detik</option><option value="45">45 detik</option><option value="60">60 detik</option></select></label>
+<label>Batas minimal kehadiran (%)<input class="inp" type="number" id="minHadir" min="1" max="100"></label>
+<button type="button" class="btn dark" id="ss" disabled>Simpan pengaturan</button><div id="m2" role="status"></div></section>
+<section class="card"><h2>Jaringan kampus</h2>
+<p class="mut" id="net">Memeriksa…</p>
+<p class="mut">Daftar jaringan diatur di server lewat variabel <code>ALLOWED_IPS</code> (contoh: <code>10.20.,103.12.34.56</code>).</p></section>
+</div></main>
+</div>
+<script src="/common.js"></script>
+<script>(async()=>{if(!await guard('dosen'))return;try{const d=await api('/api/pengaturan');$('profil').textContent=d.nama+' • '+d.username;
+if(![30,45,60].includes(d.ttl))$('ttl').add(new Option(d.ttl+' detik',d.ttl));
+for(const k of ['radius','ttl','minHadir'])$(k).value=d[k];$('net').textContent=d.ipFilter?'Aktif — presensi hanya diterima dari jaringan kampus yang terdaftar.':'Tidak aktif — presensi diterima dari jaringan mana pun.';$('ss').disabled=false}catch(e){msg($('m2'),false,e.message)}})();
+$('sp').onclick=async()=>{if($('baru').value!==$('ulang').value)return msg($('m1'),false,'Konfirmasi password tidak sama.');
+try{await api('/api/password',{lama:$('lama').value,baru:$('baru').value});$('lama').value=$('baru').value=$('ulang').value='';msg($('m1'),true,'Password diganti.')}catch(e){msg($('m1'),false,e.message)}};
+$('ss').onclick=async()=>{try{await api('/api/pengaturan',{radius:$('radius').value,ttl:$('ttl').value,minHadir:$('minHadir').value});msg($('m2'),true,'Pengaturan disimpan.')}catch(e){msg($('m2'),false,e.message)}};</script>
+</body>
+</html>

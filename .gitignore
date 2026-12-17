@@ -1,0 +1,14 @@
+node_modules/
+.env
+.DS_Store
+*.log
+
+# Berkas sementara SQLite (dibuat otomatis saat server jalan)
+presensi.db-wal
+presensi.db-shm
+
+# Catatan pengembangan lokal, tidak perlu di repo
+PROGRESS.md
+
+# Aset referensi desain (Google Stitch)
+Aset UI:UX Google Stitch/

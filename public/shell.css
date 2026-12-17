@@ -1,0 +1,10 @@
+/* Gaya bersama landing dan halaman aplikasi (dimuat sesudah ui.css) */
+body{margin:0;background:var(--page-bg);color:var(--on-surface);
+  font:500 14px/20px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;padding:12px}
+.frame{max-width:448px;margin:0 auto;background:var(--nav-bg);border:1px solid var(--outline);
+  border-radius:var(--r-frame);padding:6px;box-shadow:0 10px 15px -3px rgba(0,0,0,.12)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;color:var(--on-nav)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;line-height:22px}
+.brand i .ms{font-size:16px}
+.card{background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-xl);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.sec{display:flex;flex-direction:column;gap:12px}

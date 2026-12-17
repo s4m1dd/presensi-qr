@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard — PresensiQR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="frame wide">
+  <header class="top">
+    <a href="/dashboard.html" class="brand top-m"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <div class="who top-m"><span class="ava avaT" aria-hidden="true"></span><button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
+    <div class="top-d">
+      <a href="/dashboard.html" class="brand" aria-label="PresensiQR, ke dashboard"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+      <nav class="nav" aria-label="Navigasi dosen">
+        <a href="/dashboard.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+        <a href="#sesi-berjalan" id="navSesi"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+        <a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+        <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+      </nav>
+      <div class="who"><span class="ava avaT" aria-hidden="true"></span><span id="halT" style="font-weight:600;font-size:12px"></span>
+        <button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <nav class="nav-m" aria-label="Menu lain"><a class="btn" href="/rekap.html">Rekap</a><a class="btn" href="/peserta.html">Peserta</a><a class="btn" href="/log.html">Log</a><a class="btn" href="/pengaturan.html">Pengaturan</a></nav>
+    <section class="dh">
+      <div><h1 id="sapa">Memuat…</h1><p id="sub">&nbsp;</p></div>
+      <div class="chips4" aria-label="Ringkasan minggu ini">
+        <div class="sc y"><span class="ms" aria-hidden="true">qr_code_2</span><div><b class="tnum" id="cAktif">–</b><span class="l">Sesi aktif</span></div></div>
+        <div class="sc g"><span class="ms" aria-hidden="true">check_circle</span><div><b class="tnum" id="cHadir">–</b><span class="l">Hadir minggu ini</span></div></div>
+        <div class="sc v"><span class="ms" aria-hidden="true">analytics</span><div><b class="tnum" id="cRata">–</b><span class="l">Rata-rata</span></div></div>
+        <div class="sc r"><span class="ms" aria-hidden="true">warning</span><div><b class="tnum" id="cWarn">–</b><span class="l">Perlu diperiksa</span></div></div>
+      </div>
+    </section>
+
+    <div class="cols">
+      <div class="col">
+        <section class="sec2" id="sesi-berjalan">
+          <div class="ph"><h2>Sesi berjalan</h2><button type="button" class="btn dark" id="baru"><span class="ms" aria-hidden="true">add</span>Sesi baru</button></div>
+          <div id="aktif"></div>
+        </section>
+
+        <section class="sec2" id="kelas-saya">
+          <div class="ph" style="flex-wrap:wrap">
+            <h2>Kelas saya</h2>
+            <div class="tabs" role="tablist" aria-label="Filter kelas">
+              <button type="button" role="tab" data-f="semua" aria-selected="true">Semua</button>
+              <button type="button" role="tab" data-f="aktif" aria-selected="false">Aktif</button>
+              <button type="button" role="tab" data-f="selesai" aria-selected="false">Selesai</button>
+            </div>
+          </div>
+          <div class="kg" id="kg"></div>
+          <a class="btn" href="/rekap.html" style="padding:12px 16px;font-size:14px">Lihat rekap semua kelas<span class="ms" aria-hidden="true">north_east</span></a>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card wk" aria-label="Kehadiran minggu ini">
+          <div class="tp">
+            <div><h2 style="font-size:18px;line-height:24px">Kehadiran minggu ini</h2><p class="sub" id="wkSub"></p></div>
+            <span class="big tnum" id="wkPct">–</span>
+          </div>
+          <div class="days" id="days"></div>
+          <div class="bars" id="bars"></div>
+          <a class="more" href="/rekap.html">Lihat detail<span class="ms" aria-hidden="true">chevron_right</span></a>
+        </section>
+
+        <section class="ban">
+          <div class="tx">
+            <h2>Impor daftar peserta dari CSV</h2>
+            <p>Tambahkan puluhan NIM mahasiswa sekaligus, supaya yang belum presensi ikut tampil.</p>
+            <a class="btn" href="/peserta.html">Impor sekarang</a>
+          </div>
+          <div class="fl" aria-hidden="true"><span>Hadir</span><span>Izin</span><span>Sakit</span><span>Alpa</span></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dT">
+  <h2 id="dT">Mulai sesi baru</h2>
+  <p class="mut">QR akan tampil di layar sesi dan berganti otomatis.</p>
+  <form id="df" method="dialog" novalidate>
+    <label class="fl2">Kode kelas<input class="fi" id="fKelas" list="kl" maxlength="20" autocomplete="off" placeholder="Contoh: TIF3A" required></label>
+    <datalist id="kl"></datalist>
+    <label class="fl2">Pertemuan ke<input class="fi" id="fPert" type="number" min="1" max="99" value="1" required></label>
+    <label class="fl2">Mata kuliah<input class="fi" id="fMk" maxlength="60" placeholder="Contoh: Pemrograman Web"></label>
+    <label class="fl2">Ruangan<input class="fi" id="fRg" maxlength="40" placeholder="Contoh: Ruang Lab 2"></label>
+    <label class="chk"><input type="checkbox" id="fLok"><span>Batasi presensi di sekitar lokasi saya sekarang <small class="mut" id="fLokHint"></small></span></label>
+    <label class="fl2" id="radBox" hidden>Radius (meter)<input class="fi" id="fRad" type="number" min="20" max="1000" value="100"></label>
+    <p class="errm" id="dErr" role="alert" hidden></p>
+    <div class="dact"><button type="button" class="btn" id="dBatal">Batal</button><button type="submit" class="btn dark" id="dGo">Mulai sesi</button></div>
+  </form>
+</dialog>
+
+<script src="/common.js"></script>
+<script>
+const TZ = 'Asia/Jakarta';
+const jam = t => new Date(t * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }).replace(/\./g, ':');
+let D = null, filter = 'semua', cfg = { requireLocation: false, defaultRadius: 100 }, cfgSiap = Promise.resolve();
+
+function salam() {
+  const h = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: TZ })) % 24;
+  return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+}
+function render(d) {
+  D = d;
+  const depan = (d.nama || '').trim().split(/\s+/)[0] || 'Dosen';
+  $('sapa').textContent = salam() + ', ' + depan + '!';
+  document.querySelectorAll('.avaT').forEach(a => a.textContent = depan[0]);
+  $('halT').textContent = 'Halo, ' + depan + '!';
+  const m = d.minggu;
+  $('sub').textContent = m.persen == null ? (m.sesi ? 'Belum ada data kehadiran minggu ini' : 'Belum ada sesi minggu ini') : 'Kehadiran kelasmu ' + m.persen + '% minggu ini';
+  $('cAktif').textContent = d.aktif.length; $('cHadir').textContent = m.hadir;
+  $('cRata').textContent = m.persen == null ? '–' : m.persen + '%'; $('cWarn').textContent = m.perluDiperiksa;
+  $('wkPct').textContent = m.persen == null ? '–' : m.persen + '%';
+  $('wkSub').textContent = m.sesi + ' sesi minggu ini';
+  $('days').innerHTML = m.hari.map(h => '<div><span class="dc' + (h.ada ? ' on' : '') + (h.hariIni ? ' now' : '') + '"' + (h.ada ? ' aria-label="Ada sesi"' : '') + '>' +
+    (h.ada ? '<span class="ms" aria-hidden="true">check</span>' : esc(h.label)) + '</span><small>' + esc(h.label) + '</small></div>').join('');
+  const bars = d.kelas.filter(k => k.mingguPersen != null).slice(0, 6);
+  $('bars').innerHTML = bars.length ? bars.map(k => '<div class="bar2"><span class="n">' + esc(k.kelas) + '</span><div class="tr"><i style="width:' + k.mingguPersen + '%"></i></div><span class="v tnum">' + k.mingguPersen + '%</span></div>').join('')
+    : '<p class="mut">Belum ada sesi minggu ini.</p>';
+  // navigasi Sesi QR
+  $('navSesi').href = d.aktif.length ? '/sesi.html?id=' + d.aktif[0].id : '#sesi-berjalan';
+  // sesi berjalan
+  $('aktif').innerHTML = d.aktif.length ? d.aktif.map(s => {
+    const pr = s.adaPeserta && s.total ? Math.round(s.hadir / s.total * 100) : null;
+    return '<article class="card run"><div class="l"><div class="tile"><img src="/img/ilustrasi-qr.png" alt="" width="80" height="80"></div><div class="m">' +
+      '<span class="b b-lav sm" style="align-self:flex-start">' + esc(s.kelas) + '</span><h3>Pertemuan ' + s.pertemuan + '</h3>' +
+      '<p class="mut">' + esc([s.matkul, s.ruangan].filter(Boolean).join(' • ')) + '</p>' +
+      '<p class="tnum">' + (s.adaPeserta ? s.hadir + ' / ' + s.total + ' sudah presensi' : s.hadir + ' sudah presensi') + ' • sejak ' + esc(jam(s.created_at)) + ' WIB</p>' +
+      (pr != null ? '<div class="prog" role="progressbar" aria-valuenow="' + pr + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pr + '%"></i></div>' : '') +
+      '</div></div><a class="btn dark" href="/sesi.html?id=' + s.id + '">Tampilkan QR layar penuh</a></article>';
+  }).join('') : '<div class="card empty2"><span class="ms" style="font-size:32px" aria-hidden="true">qr_code_2</span><p>Tidak ada sesi yang sedang berjalan.</p><button type="button" class="btn dark" data-baru>Mulai sesi baru</button></div>';
+  kelas();
+  $('kl').innerHTML = d.kelas.map(k => '<option value="' + esc(k.kelas) + '"></option>').join('');
+}
+function kelas() {
+  const list = D.kelas.filter(k => filter === 'semua' || (filter === 'aktif') === k.aktif);
+  $('kg').innerHTML = list.length ? list.map(k => {
+    const bad = k.persen != null && k.persen < D.min;
+    return '<a class="card kc" href="/rekap.html?kelas=' + encodeURIComponent(k.kelas) + '"><div class="bd"><div><span class="k">Kelas</span><h3>' + esc(k.kelas) + '</h3></div>' +
+      '<div class="pl"><span class="b b-lav sm" style="background:var(--surface-subtle);color:var(--muted);border:1px solid #E4E0F1">' + k.mahasiswa + ' mahasiswa</span>' +
+      (k.persen != null ? '<span class="b sm tnum ' + (bad ? 'b-alpa' : 'b-hadir') + '">' + k.persen + '%</span>' : '') +
+      (k.aktif ? '<span class="b b-yellow sm">Aktif</span>' : '') + '</div>' +
+      '<small>' + (k.pertemuan ? k.pertemuan + ' pertemuan' : 'Belum ada pertemuan') + '</small></div>' +
+      '<div class="tile"><img src="/img/ilustrasi-daftar.png" alt="" width="64" height="64"></div></a>';
+  }).join('') : '<p class="mut">' + (D.kelas.length ? 'Tidak ada kelas pada filter ini.' : 'Belum ada kelas. Mulai sesi baru atau impor daftar peserta.') + '</p>';
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f; document.querySelectorAll('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); if (D) kelas();
+}));
+
+async function muat() {
+  try { render(await api('/api/dashboard')); }
+  catch (e) { if (e.status === 401) location.href = '/masuk.html'; else $('sapa').textContent = e.message; }
+}
+
+/* Dialog sesi baru */
+const dlg = $('dlg'), dErr = $('dErr');
+async function bukaDialog() {
+  await cfgSiap;
+  dErr.hidden = true; $('dGo').disabled = false;
+  $('fLok').checked = cfg.requireLocation;
+  $('fLokHint').textContent = cfg.requireLocation ? '(wajib di server ini)' : '';
+  $('radBox').hidden = !$('fLok').checked; $('fRad').value = Math.min(1000, Math.max(20, Number(cfg.defaultRadius) || 100));
+  if (!$('fKelas').value && D && D.kelas.length) { $('fKelas').value = D.kelas[0].kelas; sarankan(); }
+  dlg.showModal(); $('fKelas').focus();
+}
+function sarankan() {
+  const k = D && D.kelas.find(x => x.kelas === $('fKelas').value.trim().toUpperCase());
+  $('fPert').value = k ? Math.min(k.pertemuan + 1, 99) : 1;
+}
+$('baru').onclick = bukaDialog;
+document.addEventListener('click', e => { if (e.target.closest('[data-baru]')) bukaDialog(); });
+$('dBatal').onclick = () => dlg.close();
+$('fKelas').addEventListener('change', sarankan);
+$('fLok').addEventListener('change', () => { $('radBox').hidden = !$('fLok').checked; });
+function pos() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('Browser tidak mendukung lokasi.'));
+    navigator.geolocation.getCurrentPosition(res, () => rej(new Error('Lokasi tidak bisa diambil. Izinkan akses lokasi di browser (butuh HTTPS bila bukan localhost).')), { enableHighAccuracy: true, timeout: 15000 });
+  });
+}
+$('df').addEventListener('submit', async e => {
+  e.preventDefault(); dErr.hidden = true; $('dGo').disabled = true;
+  try {
+    if (cfg.requireLocation && !$('fLok').checked) {
+      $('fLok').checked = true; $('radBox').hidden = false;
+      throw new Error('Pembatasan lokasi diwajibkan server ini (REQUIRE_LOCATION=true), jadi opsi ini harus tetap dicentang.');
+    }
+    const body = { kelas: $('fKelas').value, pertemuan: $('fPert').value, matkul: $('fMk').value, ruangan: $('fRg').value };
+    if ($('fLok').checked) { const p = await pos(); body.lat = p.coords.latitude; body.lng = p.coords.longitude; body.radius = $('fRad').value; body.acc = p.coords.accuracy; }
+    const r = await api('/api/sesi', body);
+    location.href = '/sesi.html?id=' + r.id;
+  } catch (x) { dErr.textContent = x.message; dErr.hidden = false; $('dGo').disabled = false; }
+});
+
+(async () => {
+  try {
+    const me = await api('/api/me');
+    if (me.role !== 'dosen') { location.href = '/mahasiswa.html'; return; }
+  } catch (e) { location.href = '/masuk.html'; return; }
+  cfgSiap = api('/api/config').then(c => { cfg = c; }).catch(() => {});
+  await muat();
+  setInterval(muat, 10000);
+})();
+</script>
+</body>
+</html>

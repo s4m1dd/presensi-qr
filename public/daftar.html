@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daftar — PresensiQR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<main class="box daftar">
+  <div class="bar">
+    <a href="/" class="brand" aria-label="PresensiQR, ke beranda"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <a href="/masuk.html" class="lnk"><span class="m-only">Masuk</span><span class="d-only">Sudah punya akun?</span></a>
+  </div>
+  <div class="art"><img src="/img/ilustrasi-daftar.png" width="480" height="480" alt="Ilustrasi 3D pendaftaran akun"></div>
+  <div class="head">
+    <h1><span class="m-only">Daftar akun</span><span class="d-only">Buat akun PresensiQR</span></h1>
+    <p class="d-only">Pilih peranmu dan lengkapi datanya.</p>
+  </div>
+  <div class="seg" role="tablist" aria-label="Pilih peran">
+    <button type="button" role="tab" id="t-mahasiswa" aria-selected="true">Mahasiswa</button>
+    <button type="button" role="tab" id="t-dosen" aria-selected="false">Dosen</button>
+  </div>
+  <form id="f" novalidate>
+    <label class="fld"><span>Nama lengkap</span>
+      <input id="nama" autocomplete="name" placeholder="Contoh: Alya Putri Maharani" required></label>
+    <label class="fld"><span id="lUser">NIM</span>
+      <input id="user" class="mono" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="2201020041" required></label>
+    <label class="fld"><span>Password</span>
+      <input id="pass" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" required></label>
+    <label class="fld" id="kodeBox"><span id="lKode">Kode aktivasi kelas</span>
+      <input id="kode" class="mono" type="password" autocomplete="off" placeholder="Minta kode ke dosenmu"></label>
+    <p id="err" class="err" role="alert" hidden></p>
+    <button class="submit" id="go" type="submit">Daftar akun</button>
+  </form>
+</main>
+<script src="/common.js"></script>
+<script>
+let role = 'mahasiswa';
+const err = $('err');
+function setRole(r) {
+  role = r;
+  $('t-mahasiswa').setAttribute('aria-selected', r === 'mahasiswa');
+  $('t-dosen').setAttribute('aria-selected', r === 'dosen');
+  $('lKode').textContent = r === 'dosen' ? 'Kode dosen' : 'Kode aktivasi kelas';
+  $('kode').placeholder = r === 'dosen' ? 'Kode verifikasi dosen' : 'Minta kode ke dosenmu';
+  $('kode').value = '';
+  $('lUser').textContent = r === 'dosen' ? 'Username' : 'NIM';
+  $('user').placeholder = r === 'dosen' ? 'Contoh: budi.santoso' : '2201020041';
+  err.hidden = true;
+}
+$('t-mahasiswa').onclick = () => setRole('mahasiswa');
+$('t-dosen').onclick = () => setRole('dosen');
+const redirect = u => { location.href = u.role === 'dosen' ? '/dashboard.html' : '/mahasiswa.html'; };
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); err.hidden = true; $('go').disabled = true;
+  try {
+    const username = $('user').value.trim(), password = $('pass').value;
+    await api('/api/register', { role, nama: $('nama').value, username, password, kode: $('kode').value });
+    redirect(await api('/api/login', { username, password }));
+  } catch (x) { err.textContent = x.message; err.hidden = false; $('go').disabled = false; }
+});
+if (new URLSearchParams(location.search).get('role') === 'dosen') setRole('dosen');
+api('/api/me').then(redirect).catch(() => {});
+</script>
+</body>
+</html>

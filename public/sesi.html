@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sesi presensi — PresensiQR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/shell.css">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="frame wide">
+  <header class="top">
+    <!-- Mobile -->
+    <a href="/dashboard.html" class="back top-m" aria-label="Kembali ke dashboard"><span class="ms" aria-hidden="true">arrow_back</span><span id="mTitle">Sesi</span></a>
+    <span class="b top-m" id="mState">…</span>
+    <!-- Desktop -->
+    <div class="top-d">
+      <a href="/dashboard.html" class="brand" aria-label="PresensiQR, ke dashboard"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+      <nav class="nav" aria-label="Navigasi dosen">
+        <a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+        <a href="/sesi.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+        <a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+        <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+      </nav>
+      <div class="who"><span class="ava" id="ava" aria-hidden="true"></span>
+        <span id="hal" style="font-weight:600;font-size:12px"></span>
+        <button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="sh">
+      <div>
+        <div class="chips"><span class="b b-lav" id="chKelas"></span><span class="b b-hadir" id="chState"></span></div>
+        <h1 id="judul">Memuat…</h1>
+      </div>
+      <div class="acts">
+        <a class="btn" data-csv download><span class="ms" aria-hidden="true">download</span>Unduh CSV</a>
+        <button type="button" class="btn danger" data-stop><span class="ms" aria-hidden="true">stop_circle</span>Hentikan sesi</button>
+      </div>
+    </section>
+
+    <div class="grid2">
+      <section class="card qrcard" aria-label="Kode QR sesi">
+        <span class="b b-yellow cntpill tnum" id="cnt">– sudah presensi</span>
+        <div id="qrWrap" class="ring">
+          <div class="qr" id="qrBox"><img id="qr" alt="Kode QR presensi sesi ini" hidden><span class="ms" aria-hidden="true" id="qrPh">qr_code_2</span></div>
+        </div>
+        <div class="cd tnum" id="cdBox"><span class="ms" aria-hidden="true">timer</span><span id="cd" aria-live="off">Memuat QR…</span></div>
+        <div class="acts">
+          <a class="btn" data-csv download>Unduh CSV</a>
+          <button type="button" class="btn danger" data-stop>Hentikan sesi</button>
+        </div>
+        <details class="dbg" id="dbg" hidden>
+          <summary>Info enkripsi (mode debug)</summary>
+          <div>Data asli:<code id="plain"></code></div>
+          <div style="margin-top:6px">Ciphertext di QR:<code id="cipher"></code></div>
+        </details>
+      </section>
+
+      <section class="card panel2" aria-label="Presensi terbaru">
+        <div class="ph"><h2>Presensi terbaru</h2><span class="live" id="live">Langsung</span></div>
+        <div class="list" id="latest"></div>
+      </section>
+    </div>
+
+    <section class="card panel2" aria-label="Sudah tercatat">
+      <div class="ph"><h2>Sudah tercatat</h2></div>
+      <div class="list" id="semua"></div>
+    </section>
+
+    <section class="card panel2" aria-label="Belum presensi">
+      <div class="belum-top">
+        <div class="t"><h2>Belum presensi</h2><span class="cnt tnum" id="bCnt">0</span></div>
+        <form class="mform" id="mf">
+          <input class="inp" id="mNim" placeholder="Tambah presensi NIM..." autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="NIM untuk dicatat hadir">
+          <button class="btn dark" type="submit">Tambah<span class="d-only">&nbsp;Hadir</span></button>
+        </form>
+      </div>
+      <p class="errm" id="mErr" role="alert" hidden></p>
+      <div class="pend" id="belum"></div>
+    </section>
+  </main>
+</div>
+<style>.d-only{display:none}@media (min-width:1024px){.d-only{display:inline}}</style>
+<script src="/common.js"></script>
+<script>
+const TZ = 'Asia/Jakarta';
+const jam = t => new Date(t * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }).replace(/\./g, ':');
+const LABEL = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa' };
+const KEY = { hadir: 'h', izin: 'i', sakit: 's', alpa: 'a' };
+const id = parseInt(new URLSearchParams(location.search).get('id'), 10);
+let aktif = false, exp = 0, ttl = 30, qrT = null, rkT = null, cdT = null;
+
+let lama = '';
+function render(d) {
+  const s = d.sesi; aktif = !!s.aktif;
+  const ringkas = s.kelas + ' • P' + s.pertemuan;
+  document.title = 'Sesi ' + s.kelas + ' P' + s.pertemuan + ' — PresensiQR';
+  $('mTitle').textContent = ringkas;
+  $('judul').textContent = 'Kelas ' + s.kelas + ' — Pertemuan ' + s.pertemuan + [s.matkul, s.ruangan].filter(Boolean).map(x => ' • ' + x).join('');
+  $('chKelas').textContent = s.kelas;
+  const st = (aktif ? 'Sesi aktif' : 'Sesi selesai') + (s.radius ? ' • radius ' + s.radius + ' m' + (s.acc != null ? ' (±' + Math.round(s.acc) + ' m titik acuan)' : '') : '');
+  $('chState').textContent = st; $('chState').className = 'b ' + (aktif ? 'b-hadir' : 'b-lav');
+  $('mState').textContent = aktif ? 'Aktif' : 'Selesai'; $('mState').className = 'b top-m ' + (aktif ? 'b-hadir' : 'b-lav');
+  document.querySelectorAll('[data-stop]').forEach(b => b.hidden = !aktif);
+  document.querySelectorAll('[data-csv]').forEach(a => a.href = '/api/sesi/' + id + '/export.csv');
+  $('live').hidden = !aktif;
+
+  const hadir = d.rows.filter(r => r.status === 'hadir').length, total = d.rows.length + d.belum.length;
+  $('cnt').textContent = d.adaPeserta ? hadir + ' / ' + total + ' sudah presensi' : hadir + ' sudah presensi';
+
+  const terbaru = d.rows.slice().sort((a, b) => b.waktu - a.waktu).slice(0, 5);
+  $('latest').innerHTML = terbaru.length ? terbaru.map(r => {
+    const warn = r.flags.filter(f => f.lv === 'warn');
+    const badge = warn.length
+      ? '<span class="b b-warn sm"><span class="ms" aria-hidden="true">warning</span>Perlu diperiksa</span>'
+      : '<span class="b b-' + r.status + ' sm">' + LABEL[r.status] + '</span>';
+    return '<div class="row"><div><div class="nm">' + esc(r.nama || r.nim) + '</div>' +
+      '<div class="nim tnum">' + esc(r.nim) + ' • ' + esc(jam(r.waktu)) + ' WIB' + (r.manual ? ' • manual' : '') + '</div>' +
+      warn.map(f => '<div class="why">' + esc(f.t) + '</div>').join('') + '</div>' + badge + '</div>';
+  }).join('') : '<p class="mut">Belum ada yang presensi.</p>';
+
+  const semua = d.rows.length ? d.rows.map(r => '<div class="row"><div><div class="nm">' + esc(r.nama || r.nim) + '</div><div class="nim tnum">' +
+    esc(r.nim) + (r.manual ? ' • dicatat manual' : ' • scan QR') + '</div>' + r.flags.filter(f => f.lv === 'warn').map(f => '<div class="why">' + esc(f.t) + '</div>').join('') +
+    '</div><select class="inp" style="width:auto" data-nim="' + esc(r.nim) + '" aria-label="Status ' + esc(r.nama || r.nim) + '">' +
+    Object.keys(LABEL).map(x => '<option value="' + x + '"' + (x === r.status ? ' selected' : '') + '>' + LABEL[x] + '</option>').join('') +
+    (r.manual ? '<option value="__hapus">Hapus catatan manual</option>' : '') + '</select></div>').join('') : '<p class="mut">Belum ada yang tercatat.</p>';
+  // jangan gambar ulang saat daftar tidak berubah atau dropdown sedang dipakai
+  if (semua !== lama && !$('semua').contains(document.activeElement)) { $('semua').innerHTML = semua; lama = semua; }
+
+  $('bCnt').textContent = d.belum.length + (d.adaPeserta ? ' mahasiswa' : '');
+  $('belum').innerHTML = d.belum.length ? d.belum.map(p =>
+    '<div class="pi"><div><div class="nm">' + esc(p.nama) + '</div><div class="nim tnum">' + esc(p.nim) + '</div></div>' +
+    '<div class="qbs">' + Object.keys(LABEL).map(x => '<button type="button" class="qb ' + KEY[x] + '" data-nim="' + esc(p.nim) + '" data-st="' + x +
+      '" title="' + LABEL[x] + '" aria-label="Tandai ' + esc(p.nama) + ' ' + LABEL[x] + '">' + LABEL[x][0] + '</button>').join('') + '</div></div>').join('')
+    : '<p class="mut">' + (d.adaPeserta ? 'Semua peserta sudah tercatat.' : 'Impor daftar peserta kelas (menu Peserta) agar mahasiswa yang belum presensi tampil di sini.') + '</p>';
+}
+async function rekap() {
+  try { render(await api('/api/sesi/' + id + '/rekap')); }
+  catch (e) { if (e.status === 401) location.href = '/masuk.html'; }
+}
+function selesaiUI() {
+  clearTimeout(qrT); clearInterval(cdT);
+  $('qr').hidden = true; $('qrPh').hidden = false; $('qrPh').textContent = 'stop_circle';
+  $('cd').textContent = 'Sesi sudah dihentikan';
+  $('dbg').hidden = true;
+}
+async function qrLoop() {
+  try {
+    const q = await api('/api/sesi/' + id + '/qr');
+    $('qr').src = q.dataUrl; $('qr').hidden = false; $('qrPh').hidden = true;
+    exp = q.exp; ttl = q.ttl; tick();
+    if (q.plain) { $('dbg').hidden = false; $('plain').textContent = q.plain; $('cipher').textContent = q.cipher; }
+    qrT = setTimeout(qrLoop, Math.max((ttl - 2) * 1000, 2000));
+  } catch (e) { $('cd').textContent = e.message; if (e.status === 401) location.href = '/masuk.html'; }
+}
+function tick() {
+  if (!exp) return;
+  const left = Math.max(exp - Math.floor(Date.now() / 1000), 0);
+  $('cd').textContent = 'QR berganti dalam ' + left + ' detik';
+}
+async function setStatus(nim, st) {
+  const er = $('mErr'); er.hidden = true;
+  try { await api('/api/sesi/' + id + '/manual', { nim, status: st }); await rekap(); return true; }
+  catch (e) { er.textContent = e.message; er.hidden = false; return false; }
+}
+$('belum').addEventListener('click', e => { const b = e.target.closest('button[data-nim]'); if (b) setStatus(b.dataset.nim, b.dataset.st); });
+$('semua').addEventListener('change', async e => {
+  const el = e.target, nim = el.dataset.nim, er = $('mErr');
+  er.hidden = true; el.blur(); lama = '';
+  try {
+    if (el.value === '__hapus') await api('/api/sesi/' + id + '/manual/' + encodeURIComponent(nim), undefined, 'DELETE');
+    else await api('/api/sesi/' + id + '/manual', { nim, status: el.value });
+  } catch (x) { er.textContent = x.message; er.hidden = false; er.scrollIntoView({ block: 'center' }); }
+  await rekap();
+});
+$('mf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nim = $('mNim').value.trim();
+  if (!nim) { $('mErr').textContent = 'Isi NIM dulu.'; $('mErr').hidden = false; return; }
+  if (await setStatus(nim, 'hadir')) $('mNim').value = '';
+});
+document.querySelectorAll('[data-stop]').forEach(b => b.addEventListener('click', async () => {
+  if (!confirm('Hentikan sesi presensi ini?')) return;
+  await api('/api/sesi/' + id + '/stop', {}); clearInterval(rkT); selesaiUI(); await rekap();
+}));
+
+(async () => {
+  if (!(id > 0)) { location.href = '/dashboard.html'; return; }
+  try {
+    const me = await api('/api/me');
+    if (me.role !== 'dosen') { location.href = '/mahasiswa.html'; return; }
+    $('ava').textContent = (me.nama || me.username).trim()[0] || '?';
+    $('hal').textContent = 'Halo, ' + (me.nama || me.username).trim().split(/\s+/)[0] + '!';
+  } catch (e) { location.href = '/masuk.html'; return; }
+  try { render(await api('/api/sesi/' + id + '/rekap')); }
+  catch (e) { $('judul').textContent = e.message; return; }
+  if (aktif) { qrLoop(); rkT = setInterval(rekap, 4000); cdT = setInterval(tick, 1000); }
+  else selesaiUI();
+})();
+</script>
+</body>
+</html>

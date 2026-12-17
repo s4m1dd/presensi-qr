@@ -1,0 +1,59 @@
+/* Halaman Masuk dan Daftar — token dari ui.css */
+body{margin:0;background:var(--page-bg);color:var(--on-surface);
+  font:500 14px/20px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.box{width:100%;max-width:384px;background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-frame);
+  box-shadow:0 10px 15px -3px rgba(0,0,0,.12);padding:24px;display:flex;flex-direction:column;gap:16px}
+.box.daftar{gap:14px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;line-height:22px}
+.brand i{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:10px;background:var(--nav-bg);color:var(--lime)}
+.brand i .ms{font-size:16px}
+.bar .lnk{color:var(--primary);font-weight:600;font-size:12px;line-height:16px}
+.bar .lnk:hover{text-decoration:underline}
+.art{height:112px;border-radius:var(--r-xl);background:var(--lime);border:1px solid var(--outline);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.art img{width:96px;height:96px;object-fit:contain;mix-blend-mode:multiply;display:block}
+.head{display:flex;flex-direction:column;gap:4px}
+h1{margin:0;font-weight:800;font-size:24px;line-height:30px;letter-spacing:-.015em}
+.head p{margin:0;color:var(--muted)}
+.d-only{display:none}
+form{display:flex;flex-direction:column;gap:12px}
+.fld{display:flex;flex-direction:column;gap:4px;margin:0}
+.fld[hidden]{display:none}
+.fld>span{font-weight:600;font-size:12px;line-height:16px;letter-spacing:.01em}
+input,select{width:100%;padding:10px 14px;border-radius:var(--r-lg);border:1px solid var(--outline);background:var(--surface);
+  color:var(--on-surface);font-family:inherit;font-weight:500;font-size:14px;line-height:20px;transition:border-color 120ms ease-out,box-shadow 120ms ease-out}
+input.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;line-height:18px}
+input::placeholder{color:var(--muted);opacity:1}
+input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 2px var(--p-lav)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;border-radius:999px;background:var(--surface-subtle);border:1px solid var(--outline)}
+.seg button{font-family:inherit;font-weight:600;font-size:12px;line-height:16px;letter-spacing:.01em;padding:8px;border:0;border-radius:999px;
+  background:transparent;color:var(--muted);cursor:pointer;transition:background-color 120ms ease-out,color 120ms ease-out}
+.seg button:hover{color:var(--on-surface)}
+.seg button[aria-selected=true]{background:var(--black);color:#fff}
+.submit{margin-top:4px;width:100%;padding:14px;border:0;border-radius:999px;background:var(--black);color:#fff;
+  font-family:inherit;font-weight:600;font-size:14px;line-height:20px;cursor:pointer;transition:background-color 120ms ease-out}
+.submit:hover{background:var(--nav-pill)}
+.submit:disabled{opacity:.6;cursor:wait}
+.submit:focus-visible,.seg button:focus-visible,.bar a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.alt{margin:0;text-align:center;color:var(--muted)}
+.alt a{color:var(--primary);font-weight:600}.alt a:hover{text-decoration:underline}
+.err{margin:0;padding:10px 12px;border-radius:var(--r-md);background:var(--p-red);border:1px solid var(--alpa);color:var(--alpa);font-weight:600;font-size:13px;line-height:18px}
+.err[hidden]{display:none}
+
+@media (min-width:640px){
+  body{padding:24px}
+  .box{max-width:460px;padding:32px;gap:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,.14)}
+  .box.daftar{max-width:480px;gap:20px}
+  .brand{gap:10px;font-size:18px;line-height:24px;letter-spacing:-.01em}
+  .brand i{width:36px;height:36px}.brand i .ms{font-size:18px}
+  .art{height:160px;border-radius:var(--r-xl)}.art img{width:144px;height:144px}
+  .box.daftar .art{height:128px}.box.daftar .art img{width:112px;height:112px}
+  h1{font-size:22px;line-height:28px;letter-spacing:-.01em;font-weight:700}
+  .m-only{display:none}.d-only{display:inline}
+  form{gap:16px}.box.daftar form{gap:14px}
+  input{padding:12px 16px}.box.daftar input{padding:10px 16px}
+  .submit{margin-top:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

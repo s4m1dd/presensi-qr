@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Masuk — PresensiQR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+<link rel="stylesheet" href="/ui.css">
+<link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<main class="box">
+  <div class="bar">
+    <a href="/" class="brand" aria-label="PresensiQR, ke beranda"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <a href="/" class="lnk d-only">Kembali</a>
+  </div>
+  <div class="art"><img src="/img/ilustrasi-qr.png" width="480" height="480" alt="Ilustrasi 3D PresensiQR"></div>
+  <div class="head">
+    <h1><span class="m-only">Masuk</span><span class="d-only">Masuk ke akunmu</span></h1>
+    <p><span class="m-only">Masuk untuk mulai presensi kelas.</span><span class="d-only">Gunakan NIM mahasiswa atau username dosen.</span></p>
+  </div>
+  <form id="f" novalidate>
+    <label class="fld"><span>NIM / Username</span>
+      <input id="user" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Contoh: 2201020041" required></label>
+    <label class="fld"><span>Password</span>
+      <input id="pass" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required></label>
+    <p id="err" class="err" role="alert" hidden></p>
+    <button class="submit" id="go" type="submit">Masuk</button>
+  </form>
+  <p class="alt">Belum punya akun? <a href="/daftar.html">Daftar di sini</a></p>
+</main>
+<script src="/common.js"></script>
+<script>
+const err = $('err');
+const redirect = u => { location.href = u.role === 'dosen' ? '/dashboard.html' : '/mahasiswa.html'; };
+$('f').addEventListener('submit', async e => {
+  e.preventDefault(); err.hidden = true;
+  const username = $('user').value.trim(), password = $('pass').value;
+  if (!username || !password) { err.textContent = 'Isi NIM/username dan password.'; err.hidden = false; return; }
+  $('go').disabled = true;
+  try { redirect(await api('/api/login', { username, password })); }
+  catch (x) { err.textContent = x.message; err.hidden = false; $('go').disabled = false; }
+});
+api('/api/me').then(redirect).catch(() => {});
+</script>
+</body>
+</html>
