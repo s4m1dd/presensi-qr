@@ -4,6 +4,11 @@ Sistem presensi kuliah: dosen menampilkan QR dinamis (berganti tiap 45 detik, bi
 Isi QR diacak dengan **Transposisi Kolom** (kata kunci default `UPGRIS`). Enkripsi, dekripsi,
 dan kunci hanya ada di **server**.
 
+Anggota Kelompok :
+1. Muhammad Josi Pratama (24670056)
+2. Dimas Subekti (24670058)
+3. Affan Affandi (24670067)
+
 ## Menjalankan
 Butuh Node.js 22.13 atau lebih baru (memakai SQLite bawaan Node, tanpa kompilasi).
 
