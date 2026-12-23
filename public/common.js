@@ -15,7 +15,8 @@ async function guard(role) {
   try {
     const me = await api('/api/me');
     if (me.role !== role) { location.href = '/'; return null; }
-    $('who').textContent = me.nama + ' (' + me.username + ')';
+    if ($('who')) $('who').textContent = me.nama + ' (' + me.username + ')';
+    document.querySelectorAll('.top-avatar').forEach(avatar => { avatar.textContent = (me.nama || me.username).trim()[0] || '?'; });
     return me;
   } catch (e) { location.href = '/'; return null; }
 }

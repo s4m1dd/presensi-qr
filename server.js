@@ -198,7 +198,7 @@ app.post('/api/logout', (req, res) => req.session.destroy(() => res.json({ ok: t
 app.get('/api/me', need(), (req, res) => res.json(req.session.user));
 app.get('/api/config', need('dosen'), (req, res) => res.json({ requireLocation: cfg.requireLocation, defaultRadius: atur(req.session.user.id).radius, ttl: atur(req.session.user.id).ttl, ipFilter: cfg.allowedIps.length > 0 }));
 
-/* ---------- Dosen ---------- */
+/* ---------- Dosen ---------- */ //1. dosen membuat sesi, menampilkan rekap, mengubah status peserta, dll.
 app.post('/api/sesi', need('dosen'), (req, res) => {
   const kelas = String((req.body || {}).kelas || '').trim().toUpperCase();
   const pert = parseInt((req.body || {}).pertemuan, 10);
@@ -234,7 +234,7 @@ function ownSesi(req, res) {
   if (!s) res.status(404).json({ error: 'Sesi tidak ditemukan.' });
   return s;
 }
-
+// 2. Server membuat token qr
 app.get('/api/sesi/:id/qr', need('dosen'), wrap(async (req, res) => {
   const s = ownSesi(req, res); if (!s) return;
   if (!s.aktif) return res.status(400).json({ error: 'Sesi sudah dihentikan.' });
@@ -243,6 +243,8 @@ app.get('/api/sesi/:id/qr', need('dosen'), wrap(async (req, res) => {
   const nonce = crypto.randomBytes(4).toString('hex').toUpperCase();
   db.prepare('INSERT INTO tokens(sesi_id,nonce,exp) VALUES(?,?,?)').run(s.id, nonce, exp);
   db.prepare('DELETE FROM tokens WHERE exp < ?').run(now() - 120);
+
+  //4. chipertext diubah menjadi QR code, lalu dikirim ke dosen. Klien mahasiswa akan memindai QR code ini.
   const plain = `${s.id}|${exp.toString(36).toUpperCase()}|${nonce}#`;
   const ct = cipher.encrypt(plain);
   const out = { dataUrl: await QRCode.toDataURL(ct, { width: 320, margin: 2 }), exp, ttl };
@@ -508,6 +510,7 @@ app.get('/api/kelas/:kelas/export.xlsx', need('dosen'), wrap(async (req, res) =>
   res.end();
 }));
 
+//6. server mendekripsi dan mevalidasi QR code yang dipindai mahasiswa, lalu mencatat presensi mahasiswa di database.
 /* ---------- Mahasiswa ---------- */
 app.post('/api/presensi', need('mahasiswa'), (req, res) => {
   const bad = msg => res.status(400).json({ error: msg });
@@ -549,7 +552,7 @@ app.post('/api/presensi', need('mahasiswa'), (req, res) => {
     accRaw = Number.isFinite(accRaw) && accRaw >= 0 ? Math.min(accRaw, 99999) : null;
     dist = jarak(s.lat, s.lng, la, ln);
     if (!Number.isFinite(dist)) return bad('Koordinat lokasi tidak valid.');
-    // Toleransi = ketidakpastian GPS mahasiswa + ketidakpastian titik acuan dosen (masing-masing maks. 50 m).
+    // Toleransi jarak: akurasi GPS mahasiswa + akurasi GPS dosen + 10 m (untuk mengantisipasi perbedaan titik acuan).
     const toleransi = toleransiJarak(accRaw, s.acc);
     if (dist > s.radius + toleransi) return bad(`Kamu berada sekitar ${Math.round(dist)} m dari lokasi kelas (batas ${s.radius} m).`);
   }

@@ -1,7 +1,7 @@
 const assert = require('assert');
 const { makeCipher } = require('./transposition');
 
-// Contoh dari materi PDF: kunci UPGRIS (huruf bantu X)
+// Contoh: kunci UPGRIS (huruf bantu X)
 const c = makeCipher('UPGRIS');
 assert.strictEqual(c.encrypt('INFORMATIKAOKE'), 'FIXRAXNTEOKXMOXIAK');
 assert.ok(c.decrypt('FIXRAXNTEOKXMOXIAK').startsWith('INFORMATIKAOKE'));

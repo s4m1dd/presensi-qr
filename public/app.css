@@ -6,7 +6,7 @@ button{font-family:inherit;cursor:pointer}
 .mut{color:var(--muted)}
 [hidden]{display:none!important}
 
-/* Bingkai gelap + header */
+/* Identitas dan navigasi shared halaman dosen */
 .brand i{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:10px;background:var(--lime);color:var(--on-lime)}
 .top .id{font-size:11px;line-height:14px;font-weight:600;color:rgba(255,255,255,.8)}
 .who{display:flex;align-items:center;gap:10px}
@@ -109,6 +109,12 @@ h2{font-weight:700;font-size:15px;line-height:22px}
 .row .nm{font-weight:600;font-size:14px;line-height:20px}
 .row .nim{font-family:"JetBrains Mono",monospace;font-size:11px;line-height:14px;color:var(--muted)}
 .row .why{font-size:11px;line-height:14px;color:var(--alpa);margin-top:2px}
+.presence-details{margin-top:5px;font-size:11px;line-height:16px;color:var(--muted);overflow-wrap:anywhere}
+.presence-details summary{display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer;color:var(--primary);font-weight:600;list-style:none}
+.presence-details summary::-webkit-details-marker{display:none}
+.presence-details summary .ms{font-size:18px}
+.presence-details-content{display:flex;flex-wrap:wrap;gap:4px 12px}
+@media (min-width:768px){.presence-details summary{display:none}.presence-details-content{display:flex}}
 .belum-top{display:flex;flex-direction:column;gap:12px}
 .cnt{padding:4px 12px;border-radius:999px;background:var(--surface-subtle);border:1px solid #E4E0F1;font-weight:600;font-size:12px;color:var(--muted)}
 .mform{display:flex;gap:8px}
@@ -121,17 +127,15 @@ h2{font-weight:700;font-size:15px;line-height:22px}
 .errm{padding:10px 12px;border-radius:var(--r-md);background:var(--p-red);border:1px solid var(--alpa);color:var(--alpa);font-weight:600;font-size:13px;line-height:18px}
 
 @media (min-width:1024px){
-  body{padding:32px 24px}
-  .frame.wide{max-width:1220px}
   .top-m{display:none}
-  .top-d{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;width:100%}
+  .top-d{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%}
   .frame.wide .top{padding:16px 24px}
   .top-d .brand{gap:10px;font-size:18px;line-height:24px;letter-spacing:-.01em}
   .top-d .brand i{width:32px;height:32px}.top-d .brand i .ms{font-size:18px}
-  .nav{display:flex;align-items:center;gap:6px}
-  .nav a{position:relative;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:600;font-size:12px;line-height:16px;color:rgba(255,255,255,.8)}
+  .nav{display:flex;align-items:center;gap:4px}
+  .nav a{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;font-weight:600;font-size:12px;line-height:16px;color:rgba(255,255,255,.8);white-space:nowrap;flex:none}
   .nav a:hover{color:#fff}.nav a .ms{font-size:16px}
-  .nav a.on{background:var(--nav-pill);color:#fff;padding:8px 16px}
+  .nav a.on{background:var(--nav-pill);color:#fff}
   .nav a.on::after{content:"";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--nav-bg);border-bottom:0}
   .frame.wide .main{padding:32px;gap:28px}
   .sh{display:flex}
@@ -234,9 +238,9 @@ dialog form{display:flex;flex-direction:column;gap:14px;margin-top:14px}
   .dh{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
   .dh h1{font-size:34px;line-height:40px;letter-spacing:-.02em}
   .cols{display:grid;grid-template-columns:7fr 5fr;gap:28px;align-items:start}
-  .wk{transform:rotate(1deg);box-shadow:0 10px 15px -3px rgba(0,0,0,.12)}
+  .wk{box-shadow:0 10px 15px -3px rgba(0,0,0,.12)}
   .ban{padding:24px}
 }
 @media (max-width:420px){.ban .fl{display:none}.ban .tx{max-width:100%}.run .l{flex-wrap:wrap}}
 .nav-m{display:flex;gap:8px;flex-wrap:wrap}
-@media (min-width:1024px){.nav-m{display:none}}
+@media (min-width:1024px){.frame.wide .top-m,.frame.wide .nav-m{display:none}}

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js && node test-aturan.js && node test-qr.js",
+    "test": "node test.js && node test-aturan.js && node test-qr.js && node test-presence-details.js",
     "test:algoritma": "node test.js",
     "test:aturan": "node test-aturan.js",
     "test:qr": "node test-qr.js"

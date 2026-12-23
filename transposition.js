@@ -12,7 +12,7 @@ function colPerm(n, key) {
   return p;
 }
 
-function makeCipher(key) {
+function makeCipher(key) { //3. Token dienkripsi dengan transposisi kolom. K
   if (!/^[A-Z]{2,}$/.test(key || '')) throw new Error('KEY harus berupa huruf A-Z minimal 2 karakter');
   const w = key.length;
   return {

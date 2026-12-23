@@ -1,7 +1,7 @@
 /* Halaman Masuk dan Daftar — token dari ui.css */
 body{margin:0;background:var(--page-bg);color:var(--on-surface);
   font:500 14px/20px "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+  min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center}
 .box{width:100%;max-width:384px;background:var(--surface);border:1px solid var(--outline);border-radius:var(--r-frame);
   box-shadow:0 10px 15px -3px rgba(0,0,0,.12);padding:24px;display:flex;flex-direction:column;gap:16px}
 .box.daftar{gap:14px}
@@ -43,7 +43,6 @@ input:focus{outline:0;border-color:var(--primary);box-shadow:0 0 0 2px var(--p-l
 .err[hidden]{display:none}
 
 @media (min-width:640px){
-  body{padding:24px}
   .box{max-width:460px;padding:32px;gap:24px;box-shadow:0 20px 25px -5px rgba(0,0,0,.14)}
   .box.daftar{max-width:480px;gap:20px}
   .brand{gap:10px;font-size:18px;line-height:24px;letter-spacing:-.01em}

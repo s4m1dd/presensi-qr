@@ -71,8 +71,7 @@ footer .copy-r{display:none}
 
 /* ===== Desktop (>= 1024px) ===== */
 @media (min-width:1024px){
-  body{padding:32px 24px;min-height:100vh}
-  .frame{max-width:1200px}
+  body{min-height:100vh;min-height:100dvh}
   .top{padding:16px 24px;flex-wrap:wrap;gap:16px}
   .brand{gap:10px;font-size:18px;line-height:24px;letter-spacing:-.01em}
   .brand i{width:32px;height:32px;border-radius:10px}.brand i .ms{font-size:18px}
@@ -124,7 +123,6 @@ footer .copy-r{display:none}
 
 /* ===== Tablet (640-1023px): satu bingkai lebih lebar, grid 2 kolom ===== */
 @media (min-width:640px) and (max-width:1023px){
-  .frame{max-width:720px}
   .hero{padding:28px}.art{height:220px}.art img{width:200px;height:200px}
   h1{font-size:36px;line-height:42px}
   .grid.three{grid-template-columns:1fr 1fr}
