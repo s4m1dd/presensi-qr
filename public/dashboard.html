@@ -15,23 +15,33 @@
 <body>
 <div class="frame wide">
   <header class="top">
-    <a href="/dashboard.html" class="brand top-m"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
-    <div class="who top-m"><span class="ava avaT" aria-hidden="true"></span><button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
-    <div class="top-d">
-      <a href="/dashboard.html" class="brand" aria-label="PresensiQR, ke dashboard"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
-      <nav class="nav" aria-label="Navigasi dosen">
-        <a href="/dashboard.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
-        <a href="#sesi-berjalan" id="navSesi"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
-        <a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
-        <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
-      </nav>
-      <div class="who"><span class="ava avaT" aria-hidden="true"></span><span id="halT" style="font-weight:600;font-size:12px"></span>
-        <button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
-    </div>
-  </header>
+  <div class="top-mobilebar top-m">
+    <a href="/dashboard.html" class="brand top-brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <div class="top-account"><span class="ava top-avatar avaT" aria-hidden="true"></span><button type="button" class="btn top-logout" onclick="logout()">Keluar</button></div>
+  </div>
+  <div class="top-d">
+    <a href="/dashboard.html" class="brand top-brand" aria-label="PresensiQR, ke dashboard"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <nav class="nav" aria-label="Navigasi dosen">
+      <a href="/dashboard.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+      <a href="/dashboard.html#sesi-berjalan" id="navSesi"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+      <a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+      <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a>
+      <a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a>
+      <a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+    </nav>
+    <div class="top-account"><span class="ava top-avatar avaT" aria-hidden="true"></span><span class="top-name" id="halT"></span><button type="button" class="btn top-logout" onclick="logout()">Keluar</button></div>
+  </div>
+  <nav class="nav-m top-m" aria-label="Navigasi dosen">
+    <a href="/dashboard.html" class="btn on" aria-current="page"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+    <a href="/dashboard.html#sesi-berjalan" class="btn"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+    <a href="/rekap.html" class="btn"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+    <a href="/peserta.html" class="btn"><span class="ms" aria-hidden="true">group</span>Peserta</a>
+    <a href="/log.html" class="btn"><span class="ms" aria-hidden="true">history</span>Log</a>
+    <a href="/pengaturan.html" class="btn"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+  </nav>
+</header>
 
   <main class="main">
-    <nav class="nav-m" aria-label="Menu lain"><a class="btn" href="/rekap.html">Rekap</a><a class="btn" href="/peserta.html">Peserta</a><a class="btn" href="/log.html">Log</a><a class="btn" href="/pengaturan.html">Pengaturan</a></nav>
     <section class="dh">
       <div><h1 id="sapa">Memuat…</h1><p id="sub">&nbsp;</p></div>
       <div class="chips4" aria-label="Ringkasan minggu ini">
@@ -210,6 +220,7 @@ $('df').addEventListener('submit', async e => {
   try {
     const me = await api('/api/me');
     if (me.role !== 'dosen') { location.href = '/mahasiswa.html'; return; }
+    document.querySelectorAll('.top-avatar').forEach(avatar => { avatar.textContent = (me.nama || me.username).trim()[0] || '?'; });
   } catch (e) { location.href = '/masuk.html'; return; }
   cfgSiap = api('/api/config').then(c => { cfg = c; }).catch(() => {});
   await muat();

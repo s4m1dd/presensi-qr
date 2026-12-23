@@ -32,19 +32,31 @@ thead .nm{background:var(--p-lav);z-index:3}
 <body>
 <div class="frame wide">
   <header class="top">
-    <a href="/dashboard.html" class="back top-m"><span class="ms" aria-hidden="true">arrow_back</span>Dashboard</a>
-    <div class="top-d">
-      <a href="/dashboard.html" class="brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
-      <nav class="nav" aria-label="Navigasi dosen">
-        <a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
-        <a href="/dashboard.html#sesi-berjalan"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
-        <a href="/rekap.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
-        <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
-      </nav>
-      <div class="who"><span id="nama" style="font-weight:600;font-size:12px"></span>
-        <button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
-    </div>
-  </header>
+  <div class="top-mobilebar top-m">
+    <a href="/dashboard.html" class="brand top-brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <div class="top-account"><span class="ava top-avatar" aria-hidden="true"></span><button type="button" class="btn top-logout" onclick="logout()">Keluar</button></div>
+  </div>
+  <div class="top-d">
+    <a href="/dashboard.html" class="brand top-brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <nav class="nav" aria-label="Navigasi dosen">
+      <a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+      <a href="/dashboard.html#sesi-berjalan"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+      <a href="/rekap.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+      <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a>
+      <a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a>
+      <a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+    </nav>
+    <div class="top-account"><span class="ava top-avatar" aria-hidden="true"></span><span class="top-name" id="nama"></span><button type="button" class="btn top-logout" onclick="logout()">Keluar</button></div>
+  </div>
+  <nav class="nav-m top-m" aria-label="Navigasi dosen">
+    <a href="/dashboard.html" class="btn"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+    <a href="/dashboard.html#sesi-berjalan" class="btn"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+    <a href="/rekap.html" class="btn on" aria-current="page"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+    <a href="/peserta.html" class="btn"><span class="ms" aria-hidden="true">group</span>Peserta</a>
+    <a href="/log.html" class="btn"><span class="ms" aria-hidden="true">history</span>Log</a>
+    <a href="/pengaturan.html" class="btn"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+  </nav>
+</header>
   <main class="main">
     <section class="rh">
       <div><h1>Rekap kelas</h1><p class="mut" id="sub">Memuat…</p></div>
@@ -102,6 +114,7 @@ async function muat() {
     const me = await api('/api/me');
     if (me.role !== 'dosen') return location.replace('/');
     $('nama').textContent = me.nama;
+    document.querySelectorAll('.top-avatar').forEach(avatar => { avatar.textContent = (me.nama || me.username).trim()[0] || '?'; });
   } catch (e) { return location.replace('/'); }
   try {
     const daftar = await api('/api/kelas');

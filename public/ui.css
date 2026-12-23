@@ -1,6 +1,6 @@
 /* Token dan dasar bersama semua halaman — diambil dari Google Stitch (Aset UI/UX) */
 :root{
-  --page-bg:#EEEAFB;--nav-bg:#111115;--on-nav:#fff;--nav-pill:#2A2A32;
+  --page-bg:#fff;--nav-bg:#111115;--on-nav:#fff;--nav-pill:#2A2A32;
   --surface:#fff;--surface-subtle:#F8F7FC;--on-surface:#18181B;--muted:#5F5D6B;
   --primary:#623FDA;--lime:#E9F75B;--on-lime:#18181B;--black:#111115;
   --p-yellow:#FEF7DC;--p-lav:#EFEAFC;--p-green:#DCFCE7;--p-red:#FEE2E2;

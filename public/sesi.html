@@ -15,23 +15,32 @@
 <body>
 <div class="frame wide">
   <header class="top">
-    <!-- Mobile -->
-    <a href="/dashboard.html" class="back top-m" aria-label="Kembali ke dashboard"><span class="ms" aria-hidden="true">arrow_back</span><span id="mTitle">Sesi</span></a>
-    <span class="b top-m" id="mState">…</span>
-    <!-- Desktop -->
-    <div class="top-d">
-      <a href="/dashboard.html" class="brand" aria-label="PresensiQR, ke dashboard"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
-      <nav class="nav" aria-label="Navigasi dosen">
-        <a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
-        <a href="/sesi.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
-        <a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
-        <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a><a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a><a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
-      </nav>
-      <div class="who"><span class="ava" id="ava" aria-hidden="true"></span>
-        <span id="hal" style="font-weight:600;font-size:12px"></span>
-        <button type="button" class="btn" style="padding:6px 14px" onclick="logout()">Keluar</button></div>
-    </div>
-  </header>
+  <div class="top-mobilebar top-m">
+    <a href="/dashboard.html" class="brand top-brand"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <div class="top-account"><span class="ava top-avatar avaT" id="avaMobile" aria-hidden="true"></span><button type="button" class="btn top-logout" onclick="logout()">Keluar</button></div>
+  </div>
+  <div class="top-d">
+    <a href="/dashboard.html" class="brand top-brand" aria-label="PresensiQR, ke dashboard"><i><span class="ms" aria-hidden="true">qr_code_scanner</span></i>presensiQR</a>
+    <nav class="nav" aria-label="Navigasi dosen">
+      <a href="/dashboard.html"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+      <a href="/sesi.html" class="on" aria-current="page"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+      <a href="/rekap.html"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+      <a href="/peserta.html"><span class="ms" aria-hidden="true">group</span>Peserta</a>
+      <a href="/log.html"><span class="ms" aria-hidden="true">history</span>Log</a>
+      <a href="/pengaturan.html"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+    </nav>
+    <div class="top-account"><span class="ava top-avatar avaT" id="ava" aria-hidden="true"></span><span class="top-name" id="hal"></span><button type="button" class="btn top-logout" onclick="logout()">Keluar</button></div>
+  </div>
+  <div class="session-mobile-context top-m"><a class="back" href="/dashboard.html" aria-label="Kembali ke dashboard"><span class="ms" aria-hidden="true">arrow_back</span><span id="mTitle">Sesi</span></a><span class="b" id="mState">…</span></div>
+  <nav class="nav-m top-m" aria-label="Navigasi dosen">
+    <a href="/dashboard.html" class="btn"><span class="ms" aria-hidden="true">home</span>Dashboard</a>
+    <a href="/sesi.html" class="btn on" aria-current="page"><span class="ms" aria-hidden="true">qr_code_2</span>Sesi QR</a>
+    <a href="/rekap.html" class="btn"><span class="ms" aria-hidden="true">table_chart</span>Rekap</a>
+    <a href="/peserta.html" class="btn"><span class="ms" aria-hidden="true">group</span>Peserta</a>
+    <a href="/log.html" class="btn"><span class="ms" aria-hidden="true">history</span>Log</a>
+    <a href="/pengaturan.html" class="btn"><span class="ms" aria-hidden="true">settings</span>Pengaturan</a>
+  </nav>
+</header>
 
   <main class="main">
     <section class="sh">
@@ -89,12 +98,27 @@
 </div>
 <style>.d-only{display:none}@media (min-width:1024px){.d-only{display:inline}}</style>
 <script src="/common.js"></script>
+<script src="/presence-details.js"></script>
 <script>
 const TZ = 'Asia/Jakarta';
 const jam = t => new Date(t * 1000).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }).replace(/\./g, ':');
 const LABEL = { hadir: 'Hadir', izin: 'Izin', sakit: 'Sakit', alpa: 'Alpa' };
 const KEY = { hadir: 'h', izin: 'i', sakit: 's', alpa: 'a' };
 const id = parseInt(new URLSearchParams(location.search).get('id'), 10);
+const presenceDetailsExpanded = window.matchMedia('(min-width: 768px)');
+const expandedPresenceDetails = new Set();
+presenceDetailsExpanded.addEventListener('change', event => {
+  document.querySelectorAll('.presence-details').forEach(detail => {
+    detail.open = event.matches || expandedPresenceDetails.has(detail.dataset.presenceNim);
+  });
+});
+document.addEventListener('toggle', event => {
+  const detail = event.target;
+  if (!(detail instanceof HTMLDetailsElement) || !detail.matches('.presence-details') || presenceDetailsExpanded.matches) return;
+  if (detail.open) expandedPresenceDetails.add(detail.dataset.presenceNim);
+  else expandedPresenceDetails.delete(detail.dataset.presenceNim);
+}, true);
+const presenceDetailsFor = row => presenceDetails(row, presenceDetailsExpanded.matches || expandedPresenceDetails.has(String(row.nim)));
 let aktif = false, exp = 0, ttl = 30, qrT = null, rkT = null, cdT = null;
 
 let lama = '';
@@ -123,12 +147,12 @@ function render(d) {
       : '<span class="b b-' + r.status + ' sm">' + LABEL[r.status] + '</span>';
     return '<div class="row"><div><div class="nm">' + esc(r.nama || r.nim) + '</div>' +
       '<div class="nim tnum">' + esc(r.nim) + ' • ' + esc(jam(r.waktu)) + ' WIB' + (r.manual ? ' • manual' : '') + '</div>' +
-      warn.map(f => '<div class="why">' + esc(f.t) + '</div>').join('') + '</div>' + badge + '</div>';
+      warn.map(f => '<div class="why">' + esc(f.t) + '</div>').join('') + presenceDetailsFor(r) + '</div>' + badge + '</div>';
   }).join('') : '<p class="mut">Belum ada yang presensi.</p>';
 
   const semua = d.rows.length ? d.rows.map(r => '<div class="row"><div><div class="nm">' + esc(r.nama || r.nim) + '</div><div class="nim tnum">' +
     esc(r.nim) + (r.manual ? ' • dicatat manual' : ' • scan QR') + '</div>' + r.flags.filter(f => f.lv === 'warn').map(f => '<div class="why">' + esc(f.t) + '</div>').join('') +
-    '</div><select class="inp" style="width:auto" data-nim="' + esc(r.nim) + '" aria-label="Status ' + esc(r.nama || r.nim) + '">' +
+    presenceDetailsFor(r) + '</div><select class="inp" style="width:auto" data-nim="' + esc(r.nim) + '" aria-label="Status ' + esc(r.nama || r.nim) + '">' +
     Object.keys(LABEL).map(x => '<option value="' + x + '"' + (x === r.status ? ' selected' : '') + '>' + LABEL[x] + '</option>').join('') +
     (r.manual ? '<option value="__hapus">Hapus catatan manual</option>' : '') + '</select></div>').join('') : '<p class="mut">Belum ada yang tercatat.</p>';
   // jangan gambar ulang saat daftar tidak berubah atau dropdown sedang dipakai
@@ -196,7 +220,7 @@ document.querySelectorAll('[data-stop]').forEach(b => b.addEventListener('click'
   try {
     const me = await api('/api/me');
     if (me.role !== 'dosen') { location.href = '/mahasiswa.html'; return; }
-    $('ava').textContent = (me.nama || me.username).trim()[0] || '?';
+    document.querySelectorAll('.top-avatar').forEach(avatar => { avatar.textContent = (me.nama || me.username).trim()[0] || '?'; });
     $('hal').textContent = 'Halo, ' + (me.nama || me.username).trim().split(/\s+/)[0] + '!';
   } catch (e) { location.href = '/masuk.html'; return; }
   try { render(await api('/api/sesi/' + id + '/rekap')); }

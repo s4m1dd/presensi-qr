@@ -138,6 +138,8 @@ function pesanKamera(e) {
     return 'Kamera hanya bisa dipakai lewat HTTPS (atau localhost). Alamat yang kamu buka belum aman, jadi tempel isi QR di bawah.';
   return 'Kamera tidak bisa dibuka. Tempel isi QR di bawah.';
 }
+
+//5. mahasiswa melaukakan scan QR code yang ditampilkan di layar dosen. Hasil scan (ciphertext) dikirim ke server untuk diverifikasi.
 async function bukaKamera() {
   const info = $('camInfo'), det = $('panel').querySelector('details');
   await tutupKamera();
